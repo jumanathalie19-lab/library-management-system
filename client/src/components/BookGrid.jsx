@@ -1,10 +1,21 @@
 import { useEffect, useState } from 'react';
 import api from '../api';
 import BookCard from './BookCard';
-import BookCardSkeleton from './BookCardSkeleton';
+
 
 const LIMIT = 6;
 const GRID = 'grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3';
+
+function BookCardSkeleton() {
+  return (
+    <div className="animate-pulse rounded border bg-white p-4 shadow-sm">
+      <div className="h-5 w-3/4 rounded bg-gray-200" />
+      <div className="mt-2 h-4 w-1/2 rounded bg-gray-200" />
+      <div className="mt-4 h-3 w-1/3 rounded bg-gray-200" />
+      <div className="mt-3 h-3 w-1/4 rounded bg-gray-200" />
+    </div>
+  );
+}
 
 export default function BookGrid({ search, genreId, sortBy, page, onPageChange }) {
   const [books, setBooks] = useState([]);
