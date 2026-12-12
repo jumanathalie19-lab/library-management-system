@@ -1,22 +1,29 @@
-import { useState } from 'react';
-
-const SPACES = [
-  { id: '1', name: 'Room A (4 seats)' },
-  { id: '2', name: 'Room B (6 seats)' },
-  { id: '3', name: 'Quiet Study Pod (1 seat)' },
-];
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import api from '../api';
+import { errorMessage } from '../errors';
 
 const EMPTY = { spaceId: '', date: '', startTime: '', endTime: '' };
+const today = () => new Date().toISOString().slice(0, 10);
 
 export default function SpaceBookingPage() {
+  const [spaces, setSpaces] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    api
+      .get('/spaces')
+      .then((res) => setSpaces(res.data))
+      .catch(() => setError('Could not load study spaces.'));
+  }, []);
 
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage('');
     if (form.endTime <= form.startTime) {
@@ -24,10 +31,16 @@ export default function SpaceBookingPage() {
       return;
     }
     setError('');
-    // Next week: POST this to the bookings endpoint.
-    console.log('Booking request', form);
-    setMessage('Booking request captured. It will be sent to the API next week.');
-    setForm(EMPTY);
+    setSubmitting(true);
+    try {
+      await api.post('/bookings', { ...form, spaceId: Number(form.spaceId) });
+      setMessage('Booking confirmed.');
+      setForm(EMPTY);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -42,9 +55,9 @@ export default function SpaceBookingPage() {
           onChange={handleChange}
         >
           <option value="">Select a study space</option>
-          {SPACES.map((s) => (
+          {spaces.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.name}
+              {s.name} ({s.capacity} {s.capacity === 1 ? 'seat' : 'seats'})
             </option>
           ))}
         </select>
@@ -52,6 +65,7 @@ export default function SpaceBookingPage() {
           type="date"
           name="date"
           required
+          min={today()}
           className="w-full rounded border px-3 py-2"
           value={form.date}
           onChange={handleChange}
@@ -75,12 +89,18 @@ export default function SpaceBookingPage() {
           />
         </div>
         {error && <p className="text-sm text-red-700">{error}</p>}
-        {message && <p className="text-sm text-green-700">{message}</p>}
+        {message && (
+          <p className="text-sm text-green-700">
+            {message}{' '}
+            <Link to="/my-requests" className="underline">View my bookings</Link>
+          </p>
+        )}
         <button
           type="submit"
-          className="w-full rounded bg-blue-600 px-3 py-2 text-white"
+          disabled={submitting}
+          className="w-full rounded bg-blue-600 px-3 py-2 text-white disabled:opacity-50"
         >
-          Request Booking
+          {submitting ? 'Booking...' : 'Request Booking'}
         </button>
       </form>
     </div>
