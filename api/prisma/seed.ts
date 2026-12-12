@@ -66,9 +66,22 @@ async function main() {
       password: await bcrypt.hash(librarianPassword, 10),
       role: 'LIBRARIAN',
     },
+  
   });
-
-  console.log(`Seeded ${genres.length} genres, ${books.length} books, 1 librarian`);
+  
+  const spaces = [
+    { name: 'Room A', capacity: 4 },
+    { name: 'Room B', capacity: 6 },
+    { name: 'Quiet Study Pod', capacity: 1 },
+  ];
+  for (const s of spaces) {
+    await prisma.space.upsert({
+      where: { name: s.name },
+      update: {},
+      create: s,
+    });
+  }
+    console.log(`Seeded ${genres.length} genres, ${books.length} books, ${spaces.length} spaces, 1 librarian`);
 }
 
 main()
