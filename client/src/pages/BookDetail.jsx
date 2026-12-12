@@ -1,8 +1,10 @@
+import { useReadingList } from '../context/ReadingListContext';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../api';
 
 export default function BookDetail() {
+  const { readingList, dispatch } = useReadingList();
   const { id } = useParams();
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -66,6 +68,23 @@ export default function BookDetail() {
               {book.availableCopies} of {book.totalCopies} available
             </dd>
           </dl>
+                    <button
+            className="mt-4 rounded bg-blue-600 px-3 py-2 text-sm text-white"
+            onClick={() =>
+              dispatch(
+                readingList.some((b) => b.id === book.id)
+                  ? { type: 'REMOVE_BOOK', payload: book.id }
+                  : {
+                      type: 'ADD_BOOK',
+                      payload: { id: book.id, title: book.title, author: book.author },
+                    },
+              )
+            }
+          >
+            {readingList.some((b) => b.id === book.id)
+              ? 'Remove from reading list'
+              : 'Add to reading list'}
+          </button>
         </div>
       )}
     </div>
