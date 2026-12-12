@@ -46,3 +46,12 @@ and returns `{ data, meta: { total, page, limit, totalPages } }`.
 
 Seeded librarian for local development: `librarian@library.test`
 (password from `LIBRARIAN_PASSWORD` in `.env`, default `ChangeMe123!`).
+
+## Client (React)
+
+Run the API (`cd api && npm run start:dev`, port 3000) and the client
+(`cd client && npm install && npm run dev`, port 5173).
+
+Pages: `/` (catalog with debounced search, genre filter, sort, pagination and
+skeleton loading) and `/books/:id` (book detail). The API URL comes from
+`VITE_API_URL` in `client/.env`.
