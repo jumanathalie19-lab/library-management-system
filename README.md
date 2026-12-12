@@ -30,3 +30,19 @@ table, rather than copying genre data (name, slug) into each book row.
 
 **Role enum.** `User.role` uses a `Role` enum (`PATRON`, `LIBRARIAN`) so only
 valid roles can be stored, and it supports role-based access later.
+
+## Auth and Roles
+
+| Route | Access |
+|---|---|
+| `POST /auth/register` | Public. New accounts are always `PATRON` |
+| `POST /auth/login` | Public, rate-limited to 5 attempts/minute |
+| `GET /users/profile` | Any authenticated user |
+| `GET /books`, `GET /books/:id`, `GET /genres`, `GET /genres/:id` | Public |
+| `POST/PATCH/DELETE /books`, `POST/PATCH/DELETE /genres` | `LIBRARIAN` only |
+
+`GET /books` supports `genreId`, `search` (title or author), `page` and `limit`,
+and returns `{ data, meta: { total, page, limit, totalPages } }`.
+
+Seeded librarian for local development: `librarian@library.test`
+(password from `LIBRARIAN_PASSWORD` in `.env`, default `ChangeMe123!`).

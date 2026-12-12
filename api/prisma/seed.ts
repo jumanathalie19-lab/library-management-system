@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
@@ -54,7 +55,20 @@ async function main() {
     });
   }
 
-  console.log(`Seeded ${genres.length} genres and ${books.length} books`);
+  // Local-development librarian. Override the password with LIBRARIAN_PASSWORD in .env.
+  const librarianPassword = process.env.LIBRARIAN_PASSWORD ?? 'ChangeMe123!';
+  await prisma.user.upsert({
+    where: { email: 'librarian@library.test' },
+    update: {},
+    create: {
+      email: 'librarian@library.test',
+      name: 'Head Librarian',
+      password: await bcrypt.hash(librarianPassword, 10),
+      role: 'LIBRARIAN',
+    },
+  });
+
+  console.log(`Seeded ${genres.length} genres, ${books.length} books, 1 librarian`);
 }
 
 main()
