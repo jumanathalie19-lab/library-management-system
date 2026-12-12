@@ -2,6 +2,7 @@ import { useReadingList } from '../context/ReadingListContext';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../api';
+import Reviews from '../components/Reviews';
 
 export default function BookDetail() {
   const { readingList, dispatch } = useReadingList();
@@ -85,6 +86,7 @@ export default function BookDetail() {
               ? 'Remove from reading list'
               : 'Add to reading list'}
           </button>
+          <Reviews bookId={book.id} />
         </div>
       )}
     </div>
